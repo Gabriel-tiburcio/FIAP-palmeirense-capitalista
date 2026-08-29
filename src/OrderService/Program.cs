@@ -22,17 +22,24 @@ builder.Services.AddScoped<IOrderService, OrderService.Services.OrderService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
+app.MapOpenApi();
 
-    app.UseSwaggerUI(options =>
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/openapi/v1.json", "Order Service API v1");
+    options.RoutePrefix = "swagger";
+});
+
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path == "/")
     {
-        options.SwaggerEndpoint("/openapi/v1.json", "Order Service API v1");
-        options.RoutePrefix = "swagger";
-    });
-}
+        context.Response.Redirect("/swagger");
+        return;
+    }
+
+    await next();
+});
 
 app.UseHttpsRedirection();
 
